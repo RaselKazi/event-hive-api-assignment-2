@@ -1,6 +1,7 @@
 import express, { type Express } from "express";
 import errorHandler from "./middleware/error.middleware";
 import authRouter from "./modules/auth/auth.route";
+import { authenticate, authorize } from "./middleware/auth.middleware";
 
 const app: Express = express();
 
@@ -12,6 +13,25 @@ app.use(express.json());
 app.use("/api/v1/auth", authRouter);
 
 // Must be registered after all routes
+app.get("/api/v1/auth/test-auth", authenticate, (req, res) => {
+  res.status(200).json({
+    success: true,
+    user: req.user,
+  });
+});
+
+app.get(
+  "/api/v1/auth/test-organizer",
+  authenticate,
+  authorize("organizer"),
+  (req, res) => {
+    res.status(200).json({
+      success: true,
+      message: "Organizer access granted",
+      user: req.user,
+    });
+  },
+);
 app.use(errorHandler);
 
 export default app;
