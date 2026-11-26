@@ -6,22 +6,24 @@ export const pool = new Pool({
 
   max: 10,
   idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000,
+  connectionTimeoutMillis: 10_000,
+
+  ssl: {
+    rejectUnauthorized: true,
+  },
 });
 
-// Handle unexpected errors from idle clients
 pool.on("error", (error: Error) => {
   console.error("Unexpected PostgreSQL pool error:", error);
 });
 
-// Verify database connection
 export const connectDatabase = async (): Promise<void> => {
-  await pool.query("SELECT 1");
+  const result = await pool.query("SELECT NOW() AS current_time");
 
-  console.log("✅ PostgreSQL connected successfully");
+  console.log("✅ Neon PostgreSQL connected successfully");
+  console.log("Database time:", result.rows[0].current_time);
 };
 
-// Close all database connections
 export const closeDatabase = async (): Promise<void> => {
   await pool.end();
 
