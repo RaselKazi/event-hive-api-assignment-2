@@ -1,0 +1,84 @@
+import type { QueryResultRow } from "pg";
+
+import { pool } from "../../config/database";
+import type { CreateEventInput } from "./event.validation";
+
+export interface EventRecord extends QueryResultRow {
+  id: number;
+  title: string;
+  description: string;
+  category: string;
+  date: Date;
+  location: string;
+  total_seats: number;
+  available_seats: number;
+  price: string;
+  organizer_id: number;
+  created_at: Date;
+  updated_at: Date;
+}
+
+interface CreateEventRepositoryInput extends CreateEventInput {
+  organizer_id: number;
+}
+
+export const createEvent = async (
+  eventData: CreateEventRepositoryInput,
+): Promise<EventRecord> => {
+  const {
+    title,
+    description,
+    category,
+    date,
+    location,
+    total_seats,
+    price,
+    organizer_id,
+  } = eventData;
+
+  const result = await pool.query<EventRecord>(
+    `INSERT INTO events (
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      available_seats,
+      price,
+      organizer_id
+    )
+    VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
+    RETURNING
+      id,
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      available_seats,
+      price,
+      organizer_id,
+      created_at,
+      updated_at`,
+    [
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      price,
+      organizer_id,
+    ],
+  );
+
+  const event = result.rows[0];
+
+  if (!event) {
+    throw new Error("Failed to create event");
+  }
+
+  return event;
+};
