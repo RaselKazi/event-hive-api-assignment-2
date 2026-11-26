@@ -17,3 +17,13 @@ export const createEventController: RequestHandler = async (req, res) => {
 
   sendResponse(res, 201, "Event created successfully", event);
 };
+import type { GetEventsQuery } from "./event.validation";
+import { getAllEvents } from "./event.service";
+
+export const getAllEventsController: RequestHandler = async (_req, res) => {
+  const query = res.locals.validated?.query as GetEventsQuery;
+
+  const events = await getAllEvents(query);
+
+  sendResponse(res, 200, "Events retrieved successfully", events);
+};

@@ -23,5 +23,9 @@ export const createEventSchema = z.object({
     .finite("Price must be a valid number")
     .nonnegative("Price cannot be negative"),
 });
+export const getEventsQuerySchema = z.object({
+  search: z.string().trim().optional(),
+});
 
+export type GetEventsQuery = z.infer<typeof getEventsQuerySchema>;
 export type CreateEventInput = z.infer<typeof createEventSchema>;

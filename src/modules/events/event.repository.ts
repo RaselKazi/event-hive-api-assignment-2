@@ -82,3 +82,41 @@ export const createEvent = async (
 
   return event;
 };
+export const getAllEvents = async (search?: string): Promise<EventRecord[]> => {
+  const values: string[] = [];
+
+  let query = `
+    SELECT
+      id,
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      available_seats,
+      price,
+      organizer_id,
+      created_at,
+      updated_at
+    FROM events
+  `;
+
+  if (search) {
+    values.push(`%${search}%`);
+
+    query += `
+      WHERE
+        title ILIKE $1
+        OR description ILIKE $1
+    `;
+  }
+
+  query += `
+    ORDER BY created_at DESC
+  `;
+
+  const result = await pool.query<EventRecord>(query, values);
+
+  return result.rows;
+};
