@@ -10,4 +10,12 @@ export const signupSchema = z.object({
   role: z.enum(["attendee", "organizer"]).default("attendee"),
 });
 
+export const loginSchema = z.object({
+  email: z.string().trim().email("Please provide a valid email address"),
+
+  password: z.string().min(1, "Password is required"),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
+
 export type SignupInput = z.infer<typeof signupSchema>;
