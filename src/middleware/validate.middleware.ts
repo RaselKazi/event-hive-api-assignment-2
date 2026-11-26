@@ -4,11 +4,19 @@ import AppError from "../utils/app-error";
 
 type RequestTarget = "body" | "query" | "params";
 
+declare global {
+  namespace Express {
+    interface Locals {
+      validated?: Partial<Record<RequestTarget, unknown>>;
+    }
+  }
+}
+
 const validateRequest = (
   schema: ZodType,
   target: RequestTarget = "body",
 ): RequestHandler => {
-  return (req, _res, next) => {
+  return (req, res, next) => {
     const result = schema.safeParse(req[target]);
 
     if (!result.success) {
@@ -20,6 +28,11 @@ const validateRequest = (
       next(new AppError("Validation Error", 400, errors));
       return;
     }
+
+    res.locals.validated = {
+      ...res.locals.validated,
+      [target]: result.data,
+    };
 
     next();
   };
