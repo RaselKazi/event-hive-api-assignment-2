@@ -1,6 +1,22 @@
+# Dependencies
 node_modules/
+
+# Build
 dist/
+
+# Environment variables
 .env
+.env.*
+
+# Allow example environment file
+!.env.example
+
+# Logs
 *.log
-.DS_Store
+
+# Testing
 coverage/
+
+# OS
+.DS_Store
+

@@ -1,14 +1,42 @@
 import dotenv from "dotenv";
-import path from "path";
-dotenv.config({
-  path: path.join(process.cwd(), ".env"),
+import { z } from "zod";
+
+// Load environment variables
+dotenv.config();
+
+// Define environment schema
+const envSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "production", "test"])
+    .default("development"),
+
+  PORT: z.coerce.number().int().positive().default(5000),
+
+  DATABASE_URL: z
+    .string()
+    .url()
+    .refine(
+      (value) =>
+        value.startsWith("postgresql://") || value.startsWith("postgres://"),
+      "DATABASE_URL must be a PostgreSQL connection URL",
+    ),
+
+  JWT_SECRET: z.string().min(1, "JWT_SECRET is required"),
+
+  JWT_EXPIRES_IN: z.string().default("7d"),
 });
 
-const config = {
-  port: process.env.PORT,
-  connection_string: process.env.DATABASE_URL as string,
-  jwt_secret: process.env.JWT_SECRET as string,
-  refresh_secret: process.env.JWT_REFRESH_SECRET as string,
-};
+// Validate environment variables
+const parsedEnv = envSchema.safeParse(process.env);
 
-export default config;
+if (!parsedEnv.success) {
+  console.error(
+    "❌ Invalid environment variables:",
+    z.treeifyError(parsedEnv.error),
+  );
+
+  process.exit(1);
+}
+
+// Export validated environment variables
+export const env = parsedEnv.data;
