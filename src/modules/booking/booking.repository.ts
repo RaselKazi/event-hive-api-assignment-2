@@ -175,3 +175,126 @@ export const findBookingsByAttendeeId = async (
     created_at: booking.created_at,
   }));
 };
+
+export interface BookingCancellationRecord {
+  id: number;
+  attendee_id: number;
+  event_id: number;
+  tickets_booked: number;
+  total_price: string;
+  status: string;
+  event_date: Date;
+}
+
+export interface CancelledBooking {
+  id: number;
+  event_id: number;
+  attendee_id: number;
+  tickets_booked: number;
+  total_price: string;
+  status: string;
+  created_at: Date;
+  updated_at: Date;
+}
+
+// Runs all cancellation operations inside one transaction.
+export const withBookingTransaction = async <T>(
+  callback: (client: PoolClient) => Promise<T>,
+): Promise<T> => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const result = await callback(client);
+
+    await client.query("COMMIT");
+
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+// Finds and locks the booking and its associated event.
+export const findBookingForCancellation = async (
+  client: PoolClient,
+  bookingId: number,
+): Promise<BookingCancellationRecord | null> => {
+  const query = `
+    SELECT
+      b.id,
+      b.attendee_id,
+      b.event_id,
+      b.tickets_booked,
+      b.total_price,
+      b.status,
+      e.date AS event_date
+    FROM bookings AS b
+    INNER JOIN events AS e
+      ON e.id = b.event_id
+    WHERE b.id = $1
+    FOR UPDATE OF b, e;
+  `;
+
+  const result = await client.query<BookingCancellationRecord>(query, [
+    bookingId,
+  ]);
+
+  return result.rows[0] ?? null;
+};
+
+// Restores the cancelled booking's seats to the event.
+export const restoreEventSeats = async (
+  client: PoolClient,
+  eventId: number,
+  ticketsBooked: number,
+): Promise<void> => {
+  const query = `
+    UPDATE events
+    SET available_seats = available_seats + $1
+    WHERE id = $2;
+  `;
+
+  const result = await client.query(query, [ticketsBooked, eventId]);
+
+  if (result.rowCount !== 1) {
+    throw new Error("Failed to restore event seats");
+  }
+};
+
+// Changes booking status to cancelled.
+export const updateBookingStatus = async (
+  client: PoolClient,
+  bookingId: number,
+): Promise<CancelledBooking> => {
+  const query = `
+    UPDATE bookings
+    SET
+      status = 'cancelled',
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = $1
+    RETURNING
+      id,
+      event_id,
+      attendee_id,
+      tickets_booked,
+      total_price,
+      status,
+      created_at,
+      updated_at;
+  `;
+
+  const result = await client.query<CancelledBooking>(query, [bookingId]);
+
+  const booking = result.rows[0];
+
+  if (!booking) {
+    throw new Error("Failed to cancel booking");
+  }
+
+  return booking;
+};

@@ -12,4 +12,12 @@ export const CreateBookingSchema = z.object({
     .positive("At least one ticket must be booked"),
 });
 
+export const CancelBookingParamsSchema = z.object({
+  id: z.coerce
+    .number()
+    .int("Booking ID must be an integer")
+    .positive("Booking ID must be a positive number"),
+});
+
+export type CancelBookingParams = z.infer<typeof CancelBookingParamsSchema>;
 export type CreateBookingInput = z.infer<typeof CreateBookingSchema>;

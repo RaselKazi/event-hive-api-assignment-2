@@ -3,6 +3,10 @@ import AppError from "../../utils/app-error";
 import {
   createBookingRepository,
   findBookingsByAttendeeId,
+  findBookingForCancellation,
+  restoreEventSeats,
+  updateBookingStatus,
+  withBookingTransaction,
   type CreatedBooking,
 } from "./booking.repository";
 
@@ -43,4 +47,46 @@ export const getUserBookings = async (attendeeId: number) => {
   const bookings = await findBookingsByAttendeeId(attendeeId);
 
   return bookings;
+};
+
+export const cancelBooking = async (bookingId: number, attendeeId: number) => {
+  return withBookingTransaction(async (client) => {
+    // 1. Find and lock the booking.
+    const booking = await findBookingForCancellation(client, bookingId);
+
+    if (!booking) {
+      throw new AppError("Booking not found", 404);
+    }
+
+    // 2. Verify booking ownership.
+    if (booking.attendee_id !== attendeeId) {
+      throw new AppError("You are not authorized to cancel this booking", 403);
+    }
+
+    // 3. Prevent cancelling an already-cancelled booking.
+    if (booking.status === "cancelled") {
+      throw new AppError("Booking is already cancelled", 409);
+    }
+
+    // 4. Check whether the event has already started.
+    const eventDate = new Date(booking.event_date);
+
+    if (
+      Number.isNaN(eventDate.getTime()) ||
+      eventDate.getTime() <= Date.now()
+    ) {
+      throw new AppError(
+        "Cannot cancel booking after the event has started",
+        400,
+      );
+    }
+
+    // 5. Restore available seats.
+    await restoreEventSeats(client, booking.event_id, booking.tickets_booked);
+
+    // 6. Update booking status.
+    const cancelledBooking = await updateBookingStatus(client, bookingId);
+
+    return cancelledBooking;
+  });
 };
