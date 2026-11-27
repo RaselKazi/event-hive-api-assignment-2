@@ -10,7 +10,7 @@ import type {
   CreatedBooking,
   EventBookingData,
   UserBooking,
-} from "./booking";
+} from "./booking.interface";
 
 export const createBookingRepository = async (
   data: CreateBookingInput,

@@ -1,5 +1,5 @@
 import AppError from "../../utils/app-error";
-import { BOOKING_STATUS, type CreatedBooking } from "./booking";
+import { BOOKING_STATUS, type CreatedBooking } from "./booking.interface";
 
 import {
   createBookingRepository,
