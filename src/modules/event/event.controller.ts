@@ -3,8 +3,13 @@ import type { RequestHandler } from "express";
 import AppError from "../../utils/app-error";
 import sendResponse from "../../utils/response";
 
-import type { CreateEventInput, GetEventParams } from "./event.validation";
-import { createEvent, getEventById } from "./event.service";
+import type {
+  CreateEventInput,
+  GetEventParams,
+  UpdateEventInput,
+  UpdateEventParams,
+} from "./event.validation";
+import { createEvent, getEventById, updateEvent } from "./event.service";
 
 export const createEventController: RequestHandler = async (req, res) => {
   const input = res.locals.validated?.body as CreateEventInput;
@@ -34,4 +39,16 @@ export const getEventByIdController: RequestHandler = async (_req, res) => {
   const event = await getEventById(params);
 
   sendResponse(res, 200, "Event retrieved successfully", event);
+};
+
+export const updateEventController: RequestHandler = async (_req, res) => {
+  const params = res.locals.validated?.params as UpdateEventParams;
+
+  const data = res.locals.validated?.body as UpdateEventInput;
+
+  const organizerId = res.locals.user.id;
+
+  const event = await updateEvent(params, data, organizerId);
+
+  sendResponse(res, 200, "Event updated successfully", event);
 };

@@ -2,7 +2,7 @@ import express, { type Express } from "express";
 import errorHandler from "./middleware/error.middleware";
 import authRouter from "./modules/auth/auth.route";
 import { authenticate, authorize } from "./middleware/auth.middleware";
-import eventRouter from "./modules/events/event.route";
+import eventRouter from "./modules/event/event.route";
 
 const app: Express = express();
 

@@ -6,12 +6,15 @@ import {
   createEventSchema,
   getEventParamsSchema,
   getEventsQuerySchema,
+  updateEventParamsSchema,
+  updateEventSchema,
 } from "./event.validation";
 
 import {
   createEventController,
   getAllEventsController,
   getEventByIdController,
+  updateEventController,
 } from "./event.controller";
 import validateRequest from "../../middleware/validate.middleware";
 
@@ -34,6 +37,15 @@ router.post(
   authorize("organizer"),
   validateRequest(createEventSchema),
   createEventController,
+);
+
+router.patch(
+  "/:id",
+  authenticate,
+  authorize("organizer"),
+  validateRequest(updateEventParamsSchema, "params"),
+  validateRequest(updateEventSchema),
+  updateEventController,
 );
 
 export default router;

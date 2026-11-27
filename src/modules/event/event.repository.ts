@@ -1,7 +1,7 @@
 import type { QueryResultRow } from "pg";
 
 import { pool } from "../../config/database";
-import type { CreateEventInput } from "./event.validation";
+import type { CreateEventInput, UpdateEventInput } from "./event.validation";
 
 export interface EventRecord extends QueryResultRow {
   id: number;
@@ -140,6 +140,34 @@ export const getEventById = async (id: number): Promise<EventRecord | null> => {
     WHERE id = $1
     LIMIT 1`,
     [id],
+  );
+
+  return result.rows[0] ?? null;
+};
+
+export const updateEvent = async (
+  id: number,
+  data: UpdateEventInput,
+): Promise<EventRecord | null> => {
+  const fields = Object.keys(data) as (keyof UpdateEventInput)[];
+
+  const values: unknown[] = [];
+
+  const setClauses = fields.map((field) => {
+    values.push(data[field]);
+
+    return `${field} = $${values.length}`;
+  });
+
+  values.push(id);
+
+  const result = await pool.query<EventRecord>(
+    `UPDATE events
+     SET ${setClauses.join(", ")},
+         updated_at = NOW()
+     WHERE id = $${values.length}
+     RETURNING *`,
+    values,
   );
 
   return result.rows[0] ?? null;
