@@ -45,22 +45,23 @@ export const getEventByIdController: RequestHandler = async (_req, res) => {
   sendResponse(res, 200, "Event retrieved successfully", event);
 };
 
-export const updateEventController: RequestHandler = async (_req, res) => {
+export const updateEventController: RequestHandler = async (req, res) => {
   const params = res.locals.validated?.params as EventIdParams;
+  console.log("params", params);
 
   const data = res.locals.validated?.body as UpdateEventInput;
 
-  const organizerId = res.locals.user.id;
+  const organizerId = req.user.id;
 
   const event = await updateEvent(params, data, organizerId);
 
   sendResponse(res, 200, "Event updated successfully", event);
 };
 
-export const deleteEventController: RequestHandler = async (_req, res) => {
+export const deleteEventController: RequestHandler = async (req, res) => {
   const params = res.locals.validated?.params as EventIdParams;
 
-  const organizerId = res.locals.user.id;
+  const organizerId = req.user.id;
 
   await deleteEventService(params.id, organizerId);
 
