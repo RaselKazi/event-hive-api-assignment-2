@@ -27,14 +27,7 @@ export const getEventsQuerySchema = z.object({
   search: z.string().trim().optional(),
 });
 
-export const getEventParamsSchema = z.object({
-  id: z.coerce
-    .number()
-    .int("Event ID must be an integer")
-    .positive("Event ID must be a positive number"),
-});
-
-export const updateEventParamsSchema = z.object({
+export const EventIdParamsSchema = z.object({
   id: z.coerce
     .number()
     .int("Event ID must be an integer")
@@ -85,11 +78,8 @@ export const updateEventSchema = z
     message: "At least one field must be provided",
   });
 
-export type UpdateEventParams = z.infer<typeof updateEventParamsSchema>;
+export type EventIdParams = z.infer<typeof EventIdParamsSchema>;
 
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
-
-export type GetEventParams = z.infer<typeof getEventParamsSchema>;
-
 export type GetEventsQuery = z.infer<typeof getEventsQuerySchema>;
 export type CreateEventInput = z.infer<typeof createEventSchema>;

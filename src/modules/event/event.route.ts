@@ -4,14 +4,14 @@ import { authenticate, authorize } from "../../middleware/auth.middleware";
 
 import {
   createEventSchema,
-  getEventParamsSchema,
   getEventsQuerySchema,
-  updateEventParamsSchema,
+  EventIdParamsSchema,
   updateEventSchema,
 } from "./event.validation";
 
 import {
   createEventController,
+  deleteEventController,
   getAllEventsController,
   getEventByIdController,
   updateEventController,
@@ -28,7 +28,7 @@ router.get(
 
 router.get(
   "/:id",
-  validateRequest(getEventParamsSchema, "params"),
+  validateRequest(EventIdParamsSchema, "params"),
   getEventByIdController,
 );
 router.post(
@@ -43,9 +43,14 @@ router.patch(
   "/:id",
   authenticate,
   authorize("organizer"),
-  validateRequest(updateEventParamsSchema, "params"),
+  validateRequest(EventIdParamsSchema, "params"),
   validateRequest(updateEventSchema),
   updateEventController,
 );
-
+router.delete(
+  "/:id",
+  authenticate,
+  validateRequest(EventIdParamsSchema, "params"),
+  deleteEventController,
+);
 export default router;

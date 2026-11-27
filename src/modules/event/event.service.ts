@@ -2,17 +2,18 @@ import { pool } from "../../config/database";
 import AppError from "../../utils/app-error";
 import {
   createEvent as createEventRepository,
+  deleteEventRepository,
   getAllEvents as getAllEventsRepository,
   getEventById as getEventByIdRepository,
+  hasConfirmedBookingsRepository,
   updateEvent as updateEventRepository,
 } from "./event.repository";
 
 import type {
   CreateEventInput,
-  GetEventParams,
+  EventIdParams,
   GetEventsQuery,
   UpdateEventInput,
-  UpdateEventParams,
 } from "./event.validation";
 
 export const createEvent = async (
@@ -33,7 +34,7 @@ export const getAllEvents = async (query: GetEventsQuery) => {
   return events;
 };
 
-export const getEventById = async (params: GetEventParams) => {
+export const getEventById = async (params: EventIdParams) => {
   const event = await getEventByIdRepository(params.id);
 
   if (!event) {
@@ -44,7 +45,7 @@ export const getEventById = async (params: GetEventParams) => {
 };
 
 export const updateEvent = async (
-  params: UpdateEventParams,
+  params: EventIdParams,
   data: UpdateEventInput,
   organizerId: number,
 ) => {
@@ -94,4 +95,38 @@ export const updateEvent = async (
 
   // 5. Update other provided fields
   return updateEventRepository(params.id, data);
+};
+
+export const deleteEventService = async (
+  eventId: number,
+  organizerId: number,
+): Promise<void> => {
+  // 1. Find existing event
+  const existingEvent = await getEventByIdRepository(eventId);
+
+  if (!existingEvent) {
+    throw new AppError("Event not found", 404);
+  }
+
+  // 2. Verify event ownership
+  if (existingEvent.organizer_id !== organizerId) {
+    throw new AppError("You are not authorized to delete this event", 403);
+  }
+
+  // 3. Check confirmed bookings
+  const hasConfirmedBookings = await hasConfirmedBookingsRepository(eventId);
+
+  if (hasConfirmedBookings) {
+    throw new AppError(
+      "Cannot delete event because it has confirmed bookings",
+      400,
+    );
+  }
+
+  // 4. Delete event
+  const deletedEventId = await deleteEventRepository(eventId);
+
+  if (!deletedEventId) {
+    throw new AppError("Failed to delete event", 500);
+  }
 };

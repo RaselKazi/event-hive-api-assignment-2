@@ -5,11 +5,15 @@ import sendResponse from "../../utils/response";
 
 import type {
   CreateEventInput,
-  GetEventParams,
+  EventIdParams,
   UpdateEventInput,
-  UpdateEventParams,
 } from "./event.validation";
-import { createEvent, getEventById, updateEvent } from "./event.service";
+import {
+  createEvent,
+  deleteEventService,
+  getEventById,
+  updateEvent,
+} from "./event.service";
 
 export const createEventController: RequestHandler = async (req, res) => {
   const input = res.locals.validated?.body as CreateEventInput;
@@ -34,7 +38,7 @@ export const getAllEventsController: RequestHandler = async (_req, res) => {
 };
 
 export const getEventByIdController: RequestHandler = async (_req, res) => {
-  const params = res.locals.validated?.params as GetEventParams;
+  const params = res.locals.validated?.params as EventIdParams;
 
   const event = await getEventById(params);
 
@@ -42,7 +46,7 @@ export const getEventByIdController: RequestHandler = async (_req, res) => {
 };
 
 export const updateEventController: RequestHandler = async (_req, res) => {
-  const params = res.locals.validated?.params as UpdateEventParams;
+  const params = res.locals.validated?.params as EventIdParams;
 
   const data = res.locals.validated?.body as UpdateEventInput;
 
@@ -51,4 +55,14 @@ export const updateEventController: RequestHandler = async (_req, res) => {
   const event = await updateEvent(params, data, organizerId);
 
   sendResponse(res, 200, "Event updated successfully", event);
+};
+
+export const deleteEventController: RequestHandler = async (_req, res) => {
+  const params = res.locals.validated?.params as EventIdParams;
+
+  const organizerId = res.locals.user.id;
+
+  await deleteEventService(params.id, organizerId);
+
+  sendResponse(res, 200, "Event deleted successfully", null);
 };
