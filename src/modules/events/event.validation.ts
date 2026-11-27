@@ -27,5 +27,14 @@ export const getEventsQuerySchema = z.object({
   search: z.string().trim().optional(),
 });
 
+export const getEventParamsSchema = z.object({
+  id: z.coerce
+    .number()
+    .int("Event ID must be an integer")
+    .positive("Event ID must be a positive number"),
+});
+
+export type GetEventParams = z.infer<typeof getEventParamsSchema>;
+
 export type GetEventsQuery = z.infer<typeof getEventsQuerySchema>;
 export type CreateEventInput = z.infer<typeof createEventSchema>;

@@ -120,3 +120,27 @@ export const getAllEvents = async (search?: string): Promise<EventRecord[]> => {
 
   return result.rows;
 };
+
+export const getEventById = async (id: number): Promise<EventRecord | null> => {
+  const result = await pool.query<EventRecord>(
+    `SELECT
+      id,
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      available_seats,
+      price,
+      organizer_id,
+      created_at,
+      updated_at
+    FROM events
+    WHERE id = $1
+    LIMIT 1`,
+    [id],
+  );
+
+  return result.rows[0] ?? null;
+};

@@ -2,11 +2,16 @@ import { Router, type Router as ExpressRouter } from "express";
 
 import { authenticate, authorize } from "../../middleware/auth.middleware";
 
-import { createEventSchema, getEventsQuerySchema } from "./event.validation";
+import {
+  createEventSchema,
+  getEventParamsSchema,
+  getEventsQuerySchema,
+} from "./event.validation";
 
 import {
   createEventController,
   getAllEventsController,
+  getEventByIdController,
 } from "./event.controller";
 import validateRequest from "../../middleware/validate.middleware";
 
@@ -18,6 +23,11 @@ router.get(
   getAllEventsController,
 );
 
+router.get(
+  "/:id",
+  validateRequest(getEventParamsSchema, "params"),
+  getEventByIdController,
+);
 router.post(
   "/",
   authenticate,
