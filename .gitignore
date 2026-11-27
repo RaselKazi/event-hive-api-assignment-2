@@ -12,7 +12,9 @@ dist/
 !.env.example
 
 # Logs
+logs/
 *.log
+logger.txt
 
 # Testing
 coverage/
@@ -20,3 +22,4 @@ coverage/
 # OS
 .DS_Store
 
+logger.txt
