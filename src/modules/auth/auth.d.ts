@@ -16,3 +16,7 @@ interface CreateUserInput {
   password: string;
   role: UserRole;
 }
+
+export interface UserWithPassword extends UserRecord {
+  password: string;
+}

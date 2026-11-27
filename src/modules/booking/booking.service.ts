@@ -1,4 +1,5 @@
 import AppError from "../../utils/app-error";
+import { BOOKING_STATUS, type CreatedBooking } from "./booking";
 
 import {
   createBookingRepository,
@@ -7,7 +8,6 @@ import {
   restoreEventSeats,
   updateBookingStatus,
   withBookingTransaction,
-  type CreatedBooking,
 } from "./booking.repository";
 
 import type { CreateBookingInput } from "./booking.validation";
@@ -64,7 +64,7 @@ export const cancelBooking = async (bookingId: number, attendeeId: number) => {
     }
 
     // 3. Prevent cancelling an already-cancelled booking.
-    if (booking.status === "cancelled") {
+    if (booking.status === BOOKING_STATUS.CANCELLED) {
       throw new AppError("Booking is already cancelled", 409);
     }
 

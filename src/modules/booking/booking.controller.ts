@@ -14,6 +14,7 @@ export const createBookingController: RequestHandler = async (req, res) => {
   const data = res.locals.validated?.body as CreateBookingInput;
 
   const attendeeId = req.user.id;
+
   if (typeof attendeeId !== "number") {
     throw new AppError("Authenticated user ID is missing", 401);
   }

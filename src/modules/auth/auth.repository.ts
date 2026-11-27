@@ -1,5 +1,5 @@
 import { pool } from "../../config/database";
-import type { CreateUserInput, UserRecord } from "./auth";
+import type { CreateUserInput, UserRecord, UserWithPassword } from "./auth";
 
 export const createUser = async (
   userData: CreateUserInput,
@@ -21,10 +21,6 @@ export const createUser = async (
 
   return user;
 };
-
-export interface UserWithPassword extends UserRecord {
-  password: string;
-}
 
 export const findUserByEmail = async (
   email: string,

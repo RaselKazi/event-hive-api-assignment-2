@@ -1,22 +1,6 @@
-import type { QueryResultRow } from "pg";
-
 import { pool } from "../../config/database";
+import type { EventRecord } from "./event";
 import type { CreateEventInput, UpdateEventInput } from "./event.validation";
-
-export interface EventRecord extends QueryResultRow {
-  id: number;
-  title: string;
-  description: string;
-  category: string;
-  date: Date;
-  location: string;
-  total_seats: number;
-  available_seats: number;
-  price: string;
-  organizer_id: number;
-  created_at: Date;
-  updated_at: Date;
-}
 
 interface CreateEventRepositoryInput extends CreateEventInput {
   organizer_id: number;
