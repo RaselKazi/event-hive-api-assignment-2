@@ -2,7 +2,10 @@ import { Router, type Router as ExpressRouter } from "express";
 
 import { authenticate } from "../../middleware/auth.middleware";
 
-import { createBookingController } from "./booking.controller";
+import {
+  createBookingController,
+  getUserBookingsController,
+} from "./booking.controller";
 import { CreateBookingSchema } from "./booking.validation";
 import validateRequest from "../../middleware/validate.middleware";
 
@@ -15,4 +18,5 @@ router.post(
   createBookingController,
 );
 
+router.get("/", authenticate, getUserBookingsController);
 export default router;

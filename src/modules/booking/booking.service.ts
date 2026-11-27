@@ -2,6 +2,7 @@ import AppError from "../../utils/app-error";
 
 import {
   createBookingRepository,
+  findBookingsByAttendeeId,
   type CreatedBooking,
 } from "./booking.repository";
 
@@ -36,4 +37,10 @@ export const createBookingService = async (
 
     throw error;
   }
+};
+
+export const getUserBookings = async (attendeeId: number) => {
+  const bookings = await findBookingsByAttendeeId(attendeeId);
+
+  return bookings;
 };
