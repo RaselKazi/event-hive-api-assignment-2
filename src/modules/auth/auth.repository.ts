@@ -1,23 +1,5 @@
-import type { QueryResultRow } from "pg";
 import { pool } from "../../config/database";
-
-export type UserRole = "attendee" | "organizer";
-
-export interface UserRecord extends QueryResultRow {
-  id: number;
-  name: string;
-  email: string;
-  role: UserRole;
-  created_at: Date;
-  updated_at: Date;
-}
-
-interface CreateUserInput {
-  name: string;
-  email: string;
-  password: string;
-  role: UserRole;
-}
+import type { CreateUserInput, UserRecord } from "./auth";
 
 export const createUser = async (
   userData: CreateUserInput,

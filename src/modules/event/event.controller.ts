@@ -2,17 +2,18 @@ import type { RequestHandler } from "express";
 
 import AppError from "../../utils/app-error";
 import sendResponse from "../../utils/response";
-
 import type {
   CreateEventInput,
   EventIdParams,
   UpdateEventInput,
+  GetEventsQuery,
 } from "./event.validation";
 import {
   createEvent,
   deleteEventService,
   getEventById,
   updateEvent,
+  getAllEvents,
 } from "./event.service";
 
 export const createEventController: RequestHandler = async (req, res) => {
@@ -26,8 +27,6 @@ export const createEventController: RequestHandler = async (req, res) => {
 
   sendResponse(res, 201, "Event created successfully", event);
 };
-import type { GetEventsQuery } from "./event.validation";
-import { getAllEvents } from "./event.service";
 
 export const getAllEventsController: RequestHandler = async (_req, res) => {
   const query = res.locals.validated?.query as GetEventsQuery;
@@ -47,10 +46,12 @@ export const getEventByIdController: RequestHandler = async (_req, res) => {
 
 export const updateEventController: RequestHandler = async (req, res) => {
   const params = res.locals.validated?.params as EventIdParams;
-  console.log("params", params);
 
   const data = res.locals.validated?.body as UpdateEventInput;
 
+  if (!req.user) {
+    throw new AppError("Authentication required", 401);
+  }
   const organizerId = req.user.id;
 
   const event = await updateEvent(params, data, organizerId);
@@ -61,6 +62,9 @@ export const updateEventController: RequestHandler = async (req, res) => {
 export const deleteEventController: RequestHandler = async (req, res) => {
   const params = res.locals.validated?.params as EventIdParams;
 
+  if (!req.user) {
+    throw new AppError("Authentication required", 401);
+  }
   const organizerId = req.user.id;
 
   await deleteEventService(params.id, organizerId);

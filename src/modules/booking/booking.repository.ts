@@ -3,23 +3,14 @@ import type { PoolClient } from "pg";
 import { pool } from "../../config/database";
 
 import type { CreateBookingInput } from "./booking.validation";
-
-export interface CreatedBooking {
-  id: number;
-  event_id: number;
-  attendee_id: number;
-  tickets_booked: number;
-  total_price: string;
-  status: "confirmed" | "cancelled";
-  created_at: Date;
-  updated_at: Date;
-}
-
-interface EventBookingData {
-  id: number;
-  price: string;
-  available_seats: number;
-}
+import type {
+  BookingCancellationRecord,
+  BookingRow,
+  CancelledBooking,
+  CreatedBooking,
+  EventBookingData,
+  UserBooking,
+} from "./booking";
 
 export const createBookingRepository = async (
   data: CreateBookingInput,
@@ -112,32 +103,6 @@ export const createBookingRepository = async (
   }
 };
 
-export interface UserBooking {
-  id: number;
-  event: {
-    id: number;
-    title: string;
-    date: Date | string;
-    location: string;
-  };
-  tickets_booked: number;
-  total_price: string;
-  status: "confirmed" | "cancelled";
-  created_at: Date | string;
-}
-
-interface BookingRow {
-  id: number;
-  event_id: number;
-  event_title: string;
-  event_date: Date;
-  event_location: string;
-  tickets_booked: number;
-  total_price: string;
-  status: "confirmed" | "cancelled";
-  created_at: Date;
-}
-
 export const findBookingsByAttendeeId = async (
   attendeeId: number,
 ): Promise<UserBooking[]> => {
@@ -175,27 +140,6 @@ export const findBookingsByAttendeeId = async (
     created_at: booking.created_at,
   }));
 };
-
-export interface BookingCancellationRecord {
-  id: number;
-  attendee_id: number;
-  event_id: number;
-  tickets_booked: number;
-  total_price: string;
-  status: string;
-  event_date: Date;
-}
-
-export interface CancelledBooking {
-  id: number;
-  event_id: number;
-  attendee_id: number;
-  tickets_booked: number;
-  total_price: string;
-  status: string;
-  created_at: Date;
-  updated_at: Date;
-}
 
 // Runs all cancellation operations inside one transaction.
 export const withBookingTransaction = async <T>(
