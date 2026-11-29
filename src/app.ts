@@ -26,13 +26,9 @@ app.use(logger);
 app.get("/", (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
-    message: "EventHive API is running",
-    data: {
-      status: "Root endpoint is healthy",
-      timestamp: new Date().toISOString(),
-      uptime: Math.floor(process.uptime()),
-      environment: process.env.NODE_ENV ?? "development",
-    },
+    message: "Welcome to EventHive API",
+    version: "1.0.0",
+    documentation: "/api/v1/health",
   });
 });
 app.get(`${API_PREFIX}/health`, (_req: Request, res: Response) => {
