@@ -64,9 +64,9 @@ Each feature follows a simple structure:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/eventhive.git
+git clone https://github.com/YOUR_USERNAME/event-hive-api-assignment-2.git
 
-cd eventhive
+cd event-hive-api-assignment-2
 ```
 
 ### 2. Install dependencies
