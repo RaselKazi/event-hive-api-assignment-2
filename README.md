@@ -43,8 +43,7 @@ src/
 ├── app.ts
 └── server.ts
 
-sql/
-└── schema.sql
+schema.sql
 
 .env.example
 package.json
@@ -95,7 +94,7 @@ JWT_EXPIRES_IN=7d
 Run the SQL commands from:
 
 ```text
-sql/schema.sql
+schema.sql
 ```
 
 ### 5. Start the development server
@@ -197,7 +196,7 @@ pnpm dev
 pnpm build
 
 # Type checking
-pnpm exec tsc --noEmit
+pnpm typecheck
 ```
 
 ## Future Improvements
