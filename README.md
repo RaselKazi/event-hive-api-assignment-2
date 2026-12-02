@@ -2,6 +2,12 @@
 
 A REST API for managing events and booking tickets, built with **Node.js, Express.js, TypeScript, and PostgreSQL**.
 
+✅ GitHub Repo (Public): https://github.com/RaselKazi/event-hive-api-assignment-2
+
+✅ Live Deployment (Public): https://eventhive-api-black.vercel.app/
+
+✅ Interview Video (Public): https://drive.google.com/drive/folders/1OcTBdPW5aev120M5lUaWVd0yl0_08vRK
+
 ## Features
 
 - User registration and login
